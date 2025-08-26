@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciar Posts - Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  
+  <style>
+    :root {
+      --cor-fundo: #f4f7fa; --cor-sidebar: #1e293b; --cor-sidebar-texto: #cbd5e1;
+      --cor-sidebar-texto-hover: #ffffff; --cor-card: #ffffff; --cor-texto-principal: #334155;
+      --cor-texto-secundario: #64748b; --cor-primaria: #3b82f6; --cor-primaria-hover: #2563eb;
+      --cor-borda: #e2e8f0; --cor-sombra: rgba(0, 0, 0, 0.05);
+      --cor-status-publicado-fundo: #dcfce7; --cor-status-publicado-texto: #166534;
+      --cor-status-rascunho-fundo: #fef9c3; --cor-status-rascunho-texto: #854d0e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto-principal); }
+    .dashboard-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background-color: var(--cor-sidebar); color: var(--cor-sidebar-texto); display: flex; flex-direction: column; padding: 20px; flex-shrink: 0; }
+    .sidebar-header { text-align: center; margin-bottom: 40px; color: white; font-size: 1.2rem; }
+    .sidebar-nav ul { list-style-type: none; }
+    .sidebar-nav li { margin-bottom: 8px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: var(--cor-sidebar-texto); text-decoration: none; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--cor-sidebar-texto-hover); }
+    .sidebar-nav a i { font-size: 1.2rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout-button { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; background-color: #ef4444; color: white; text-decoration: none; font-weight: 500; justify-content: center; transition: background-color 0.2s ease; }
+    .logout-button:hover { background-color: #dc2626; }
+    .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .page-header h1 { font-size: 2rem; font-weight: 600; }
+    .create-post-btn { background-color: var(--cor-primaria); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; transition: background-color 0.2s ease; white-space: nowrap; }
+    .create-post-btn:hover { background-color: var(--cor-primaria-hover); }
+    .table-container { background-color: var(--cor-card); border-radius: 12px; box-shadow: 0 4px 25px var(--cor-sombra); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--cor-borda); }
+    thead th { background-color: #f8fafc; font-weight: 600; font-size: 0.9rem; color: var(--cor-texto-secundario); text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background-color: #f8fafc; }
+    .post-title { font-weight: 600; }
+    .status { padding: 4px 12px; border-radius: 9999px; font-size: 0.85rem; font-weight: 500; display: inline-block; }
+    .status-published { background-color: var(--cor-status-publicado-fundo); color: var(--cor-status-publicado-texto); }
+    .status-draft { background-color: var(--cor-status-rascunho-fundo); color: var(--cor-status-rascunho-texto); }
+    .category-tag { background-color: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 9999px; font-size: 0.85rem; font-weight: 500; display: inline-block; white-space: nowrap; }
+    .actions { text-align: right; white-space: nowrap; }
+    .actions a { color: var(--cor-texto-secundario); margin: 0 8px; text-decoration: none; font-size: 1.1rem; transition: color 0.2s ease; }
+    .actions a:hover { color: var(--cor-primaria); }
+    .actions a.delete:hover { color: #ef4444; }
+    .empty-state { background-color: var(--cor-card); border-radius: 12px; padding: 60px 40px; text-align: center; border: 2px dashed var(--cor-borda); }
+    .empty-state i { font-size: 3rem; color: var(--cor-borda); margin-bottom: 20px; }
+    .empty-state h3 { font-size: 1.5rem; margin-bottom: 10px; }
+    .empty-state p { color: var(--cor-texto-secundario); margin-bottom: 20px; }
+    .mobile-header, .overlay { display: none; }
+
+    @media (max-width: 992px) {
+      .sidebar { position: fixed; left: -260px; top: 0; height: 100%; z-index: 1100; transition: left 0.3s ease; }
+      .sidebar.is-open { left: 0; }
+      .mobile-header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background-color: var(--cor-card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+      #menu-toggle { background: none; border: none; font-size: 1.5rem; color: var(--cor-texto-principal); cursor: pointer; }
+      .mobile-header-title { font-size: 1.2rem; font-weight: 600; }
+      .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1050; }
+      .overlay.is-open { display: block; }
+      .main-content { padding: 20px; padding-top: 80px; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+      .page-header h1 { font-size: 1.8rem; }
+      .create-post-btn { padding: 10px 16px; font-size: 0.9rem; }
+      .table-container { overflow-x: hidden; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead tr { position: absolute; top: -9999px; left: -9999px; }
+      tr {
+        border: 1px solid var(--cor-borda);
+        border-radius: 8px;
+        margin-bottom: 25px; /* <-- ALTERAÇÃO APLICADA AQUI */
+        background-color: var(--cor-card);
+      }
+      td { border: none; border-bottom: 1px solid var(--cor-borda); position: relative; padding-left: 50%; padding-top: 12px; padding-bottom: 12px; display: flex; align-items: center; justify-content: flex-end; text-align: right; }
+      td:before { content: attr(data-label); position: absolute; left: 15px; width: calc(50% - 30px); padding-right: 10px; white-space: nowrap; font-weight: 600; text-align: left; }
+      td:last-child { border-bottom: none; }
+      .actions { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="mobile-header">
+      <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+      <div class="mobile-header-title">Gerenciar Posts</div>
+      <div class="header-user">
+        <a href="/posts/novo" style="color: var(--cor-texto-principal); font-size: 1.5rem;"><i class="fas fa-plus-circle"></i></a>
+      </div>
+    </header>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3>Seu Projeto</h3>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="/dashboard"><i class="fas fa-home"></i> <span>Início</span></a></li>
+          <li><a href="/posts" class="active"><i class="fas fa-file-alt"></i> <span>Todos os Posts</span></a></li>
+          <li><a href="/posts/novo"><i class="fas fa-plus-circle"></i> <span>Criar Post</span></a></li>
+          <li><a href="/analytics"><i class="fas fa-chart-bar"></i> <span>Análises</span></a></li>
+          <li><a href="/config"><i class="fas fa-cog"></i> <span>Configurações</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/logout" class="logout-button"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></a>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Gerenciar Posts</h1>
+        <a href="/posts/novo" class="create-post-btn"><i class="fas fa-plus"></i> Criar Novo Post</a>
+      </div>
+      <% if (posts.length === 0) { %>
+      <div class="empty-state">
+        <i class="fas fa-file-alt"></i>
+        <h3>Nenhum post encontrado</h3>
+        <p>Parece que você ainda não criou nenhum post. Que tal começar agora?</p>
+        <a href="/posts/novo" class="create-post-btn"><i class="fas fa-plus"></i> Criar Meu Primeiro Post</a>
+      </div>
+      <% } else { %>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Título</th>
+              <th>Status</th>
+              <th>Categoria</th>
+              <th>Data de Publicação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% posts.forEach(post => { %>
+            <tr>
+              <td data-label="Título" class="post-title"><%= post.titulo %></td>
+              <td data-label="Status">
+                <span class="status status-<%= post.status || 'published' %>">
+                <%= (post.status === 'draft') ? 'Rascunho' : 'Publicado' %>
+                </span>
+              </td>
+              <td data-label="Categoria">
+                <span class="category-tag"><%= post.category || 'Geral' %></span>
+              </td>
+              <td data-label="Data"><%= post.criado_em_formatado %></td>
+              <td data-label="Ações" class="actions">
+                <a href="/posts/<%= post.id %>?from=posts" title="Visualizar"><i class="fas fa-eye"></i></a>
+                <a href="/posts/edit/<%= post.id %>" title="Editar"><i class="fas fa-pencil-alt"></i></a>
+                <a href="/posts/delete/<%= post.id %>" class="delete" title="Excluir"><i class="fas fa-trash-alt"></i></a>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </main>
+  </div>
+  <script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    function closeMenu() { sidebar.classList.remove('is-open'); overlay.classList.remove('is-open'); }
+    menuToggle.addEventListener('click', () => { sidebar.classList.add('is-open'); overlay.classList.add('is-open'); });
+    overlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeMenu(); } });
+  </script>
+</body>
+</html>

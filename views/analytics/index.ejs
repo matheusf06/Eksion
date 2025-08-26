@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análises - Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --cor-fundo: #f4f7fa; --cor-sidebar: #1e293b; --cor-sidebar-texto: #cbd5e1;
+      --cor-sidebar-texto-hover: #ffffff; --cor-card: #ffffff; --cor-texto-principal: #334155;
+      --cor-texto-secundario: #64748b; --cor-primaria: #3b82f6; --cor-borda: #e2e8f0;
+      --cor-sombra: rgba(0, 0, 0, 0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto-principal); }
+    .dashboard-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background-color: var(--cor-sidebar); color: var(--cor-sidebar-texto); display: flex; flex-direction: column; padding: 20px; flex-shrink: 0; }
+    .sidebar-header { text-align: center; margin-bottom: 40px; color: white; font-size: 1.2rem; }
+    .sidebar-nav ul { list-style-type: none; }
+    .sidebar-nav li { margin-bottom: 8px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: var(--cor-sidebar-texto); text-decoration: none; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--cor-sidebar-texto-hover); }
+    .sidebar-nav a i { font-size: 1.2rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout-button { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; background-color: #ef4444; color: white; text-decoration: none; font-weight: 500; justify-content: center; transition: background-color 0.2s ease; }
+    .logout-button:hover { background-color: #dc2626; }
+    .main-content { flex-grow: 1; padding: 40px; }
+    .page-header { margin-bottom: 30px; }
+    .page-header h1 { font-size: 2rem; font-weight: 600; }
+
+    /* Estilos dos Cards de Estatísticas */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 40px; }
+    .stat-card { background-color: var(--cor-card); border-radius: 12px; padding: 25px; box-shadow: 0 4px 25px var(--cor-sombra); display: flex; align-items: center; gap: 20px; }
+    .stat-icon { font-size: 1.8rem; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+    .stat-icon.blue { background-color: #3b82f6; }
+    .stat-icon.green { background-color: #22c55e; }
+    .stat-icon.orange { background-color: #f97316; }
+    .stat-info .value { font-size: 1.75rem; font-weight: 700; }
+    .stat-info .label { color: var(--cor-texto-secundario); font-size: 0.9rem; }
+    
+    /* Estilos dos Gráficos */
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+    .chart-container { background-color: var(--cor-card); padding: 25px; border-radius: 12px; box-shadow: 0 4px 25px var(--cor-sombra); }
+    .chart-container h2 { font-size: 1.25rem; margin-bottom: 20px; font-weight: 600; }
+
+    .mobile-header, .overlay { display: none; }
+
+    @media (max-width: 992px) {
+        .sidebar { position: fixed; left: -260px; top: 0; height: 100%; z-index: 1100; transition: left 0.3s ease; }
+        .sidebar.is-open { left: 0; }
+        .mobile-header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background-color: var(--cor-card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        #menu-toggle { background: none; border: none; font-size: 1.5rem; color: var(--cor-texto-principal); cursor: pointer; }
+        .mobile-header-title { font-size: 1.2rem; font-weight: 600; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1050; }
+        .overlay.is-open { display: block; }
+        .main-content { padding: 20px; padding-top: 80px; }
+        .page-header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="mobile-header">
+        <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+        <div class="mobile-header-title">Análises</div>
+        <div class="header-user"><i class="fas fa-user-circle fa-2x" style="opacity: 0;"></i></div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header"><h3>Seu Projeto</h3></div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="/dashboard"><i class="fas fa-home"></i> <span>Início</span></a></li>
+            <li><a href="/posts"><i class="fas fa-file-alt"></i> <span>Todos os Posts</span></a></li>
+            <li><a href="/posts/novo"><i class="fas fa-plus-circle"></i> <span>Criar Post</span></a></li>
+            <li><a href="/analytics" class="active"><i class="fas fa-chart-bar"></i> <span>Análises</span></a></li>
+            <li><a href="/config"><i class="fas fa-cog"></i> <span>Configurações</span></a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer"><a href="/logout" class="logout-button"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></a></div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Análise de Desempenho</h1>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-file-alt"></i></div>
+                <div class="stat-info">
+                    <div class="value"><%= stats.totalPosts %></div>
+                    <div class="label">Posts Publicados</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-eye"></i></div>
+                <div class="stat-info">
+                    <div class="value"><%= stats.totalViews %></div>
+                    <div class="label">Visualizações Totais</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-fire"></i></div>
+                <div class="stat-info">
+                    <div class="value" style="font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= stats.mostViewed.titulo %>"><%= stats.mostViewed.titulo %></div>
+                    <div class="label">Post Mais Popular</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-grid">
+            <div class="chart-container">
+                <h2>Posts por Mês</h2>
+                <canvas id="postsPerMonthChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2>Top 5 Posts Mais Vistos</h2>
+                <canvas id="topPostsChart"></canvas>
+            </div>
+        </section>
+    </main>
+  </div>
+
+  <script>
+    // Script do Menu Lateral
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    function closeMenu() { if(sidebar && sidebar.classList.contains('is-open')) { sidebar.classList.remove('is-open'); overlay.classList.remove('is-open'); } }
+    if (menuToggle && sidebar && overlay) { menuToggle.addEventListener('click', () => { sidebar.classList.add('is-open'); overlay.classList.add('is-open'); }); overlay.addEventListener('click', closeMenu); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+    // Script dos Gráficos
+    document.addEventListener('DOMContentLoaded', () => {
+        // Gráfico 1: Posts por Mês
+        const postsPerMonthCtx = document.getElementById('postsPerMonthChart').getContext('2d');
+        new Chart(postsPerMonthCtx, {
+            type: 'bar',
+            data: {
+                labels: <%- JSON.stringify(postsPerMonthData.labels) %>,
+                datasets: [{
+                    label: 'Nº de Posts',
+                    data: <%- JSON.stringify(postsPerMonthData.data) %>,
+                    backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        // Gráfico 2: Top 5 Posts
+        const topPostsCtx = document.getElementById('topPostsChart').getContext('2d');
+        new Chart(topPostsCtx, {
+            type: 'bar',
+            data: {
+                labels: <%- JSON.stringify(topPostsData.labels) %>,
+                datasets: [{
+                    label: 'Visualizações',
+                    data: <%- JSON.stringify(topPostsData.data) %>,
+                    backgroundColor: ['rgba(34, 197, 94, 0.5)', 'rgba(249, 115, 22, 0.5)', 'rgba(99, 102, 241, 0.5)', 'rgba(239, 68, 68, 0.5)', 'rgba(139, 92, 246, 0.5)'],
+                    borderColor: ['rgba(34, 197, 94, 1)', 'rgba(249, 115, 22, 1)', 'rgba(99, 102, 241, 1)', 'rgba(239, 68, 68, 1)', 'rgba(139, 92, 246, 1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: { indexAxis: 'y' } // Transforma em gráfico de barras horizontais
+        });
+    });
+  </script>
+</body>
+</html>

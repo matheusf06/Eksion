@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Acesse sua Conta</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+    /* ===== Definições Globais e Variáveis de Cor ===== */
+    :root {
+      --cor-fundo: #f4f7fa;
+      --cor-card: #ffffff;
+      --cor-texto-principal: #1e293b;
+      --cor-texto-secundario: #64748b;
+      --cor-primaria: #3b82f6;
+      --cor-primaria-hover: #2563eb;
+      --cor-borda: #cbd5e1;
+      --cor-erro-fundo: #fee2e2;
+      --cor-erro-borda: #f87171;
+      --cor-erro-texto: #b91c1c;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto-principal);
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* ===== Layout Principal de Duas Colunas ===== */
+    .login-page {
+        display: flex;
+        width: 100%;
+    }
+
+    .login-showcase {
+        flex-basis: 50%;
+        background: linear-gradient(45deg, var(--cor-primaria), #60a5fa);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 40px;
+    }
+
+    .showcase-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .showcase-content p {
+        font-size: 1.2rem;
+        max-width: 400px;
+        opacity: 0.9;
+    }
+    
+    .login-form-container {
+        flex-basis: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        background-color: var(--cor-card);
+    }
+    
+    .login-form {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .login-form h2 {
+      margin-bottom: 2rem;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 600;
+    }
+    
+    /* ===== Mensagem de Erro ===== */
+    .error-message {
+      background-color: var(--cor-erro-fundo);
+      border: 1px solid var(--cor-erro-borda);
+      color: var(--cor-erro-texto);
+      padding: 15px;
+      margin-bottom: 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* ===== Grupos de Input com Ícones ===== */
+    .input-group {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cor-texto-secundario);
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 15px 15px 15px 45px; /* Padding esquerdo para o ícone */
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--cor-primaria);
+    }
+    
+    /* ===== Botão e Links ===== */
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background-color: var(--cor-primaria);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--cor-primaria-hover);
+    }
+    
+    .form-footer {
+        margin-top: 1.5rem;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    .form-footer a {
+        color: var(--cor-primaria);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .form-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .form-footer .separator {
+        margin: 0 10px;
+        color: var(--cor-texto-secundario);
+    }
+    
+    /* ===== Responsividade ===== */
+    @media (max-width: 992px) {
+        .login-page {
+            flex-direction: column;
+        }
+
+        .login-showcase {
+            flex-basis: auto;
+            min-height: 250px;
+        }
+
+        .login-form-container {
+            flex-basis: auto;
+            flex-grow: 1;
+        }
+
+        .showcase-content h1 {
+            font-size: 2.2rem;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-page">
+    
+    <div class="login-showcase">
+      <div class="showcase-content">
+        <h1>Bem-vindo(a) de Volta!</h1>
+        <p>Acesse sua conta para gerenciar seus projetos e continuar de onde parou.</p>
+      </div>
+    </div>
+
+    <div class="login-form-container">
+      <div class="login-form">
+        <h2>Acesse sua Conta</h2>
+
+        <% if (error) { %>
+          <div class="error-message"><%= error %></div>
+        <% } %>
+
+        <form action="/login" method="POST">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="username" name="username" placeholder="Nome de usuário" required autocomplete="off"/>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" name="password" placeholder="Senha" required autocomplete="off"/>
+          </div>
+
+          <button type="submit" class="submit-btn">Entrar</button>
+        </form>
+
+        <div class="form-footer">
+            <a href="/register">Não tem uma conta? Cadastre-se</a>
+            <span class="separator">|</span>
+            <a href="/forgot-password">Esqueci minha senha</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Criar Novo Post - Dashboard</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+      <script src="https://cdn.tiny.cloud/1/v7b3jm29bpyakzlf4mw9qfiftj2fadlr00yrz7cacyzdat0j/tinymce/8/tinymce.min.js" referrerpolicy="origin"></script>
+      <style>
+         /* ===== Estilos Gerais ===== */
+         :root {
+         --cor-fundo: #f4f7fa;
+         --cor-sidebar: #1e293b;
+         --cor-sidebar-texto: #cbd5e1;
+         --cor-sidebar-texto-hover: #ffffff;
+         --cor-card: #ffffff;
+         --cor-texto-principal: #334155;
+         --cor-texto-secundario: #64748b;
+         --cor-primaria: #3b82f6;
+         --cor-borda: #e2e8f0;
+         --cor-sombra: rgba(0, 0, 0, 0.05);
+         }
+         * { margin: 0; padding: 0; box-sizing: border-box; }
+         body { font-family: 'Poppins', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto-principal); }
+         /* ===== Layout do Dashboard e Sidebar ===== */
+         .dashboard-container { display: flex; min-height: 100vh; }
+         .sidebar { width: 260px; background-color: var(--cor-sidebar); color: var(--cor-sidebar-texto); display: flex; flex-direction: column; padding: 20px; flex-shrink: 0; }
+         .sidebar-header { text-align: center; margin-bottom: 40px; color: white; font-size: 1.2rem; }
+         .sidebar-nav ul { list-style-type: none; }
+         .sidebar-nav li { margin-bottom: 8px; }
+         .sidebar-nav a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: var(--cor-sidebar-texto); text-decoration: none; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; }
+         .sidebar-nav a.active, .sidebar-nav a:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--cor-sidebar-texto-hover); }
+         .sidebar-nav a i { font-size: 1.2rem; width: 20px; text-align: center; }
+         .sidebar-footer { margin-top: auto; }
+         .logout-button { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; background-color: #ef4444; color: white; text-decoration: none; font-weight: 500; justify-content: center; transition: background-color 0.2s ease; }
+         .logout-button:hover { background-color: #dc2626; }
+         /* ===== Conteúdo Principal e Editor ===== */
+         .main-content { flex-grow: 1; padding: 40px; }
+         .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+         .page-header h1 { font-size: 2rem; font-weight: 600; }
+         .page-actions button { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer; margin-left: 10px; transition: background-color 0.2s; }
+         .save-draft-btn { background-color: #e2e8f0; color: var(--cor-texto-principal); }
+         .save-draft-btn:hover { background-color: #d1d5db; }
+         .publish-btn { background-color: var(--cor-primaria); color: white; }
+         .publish-btn:hover { background-color: #2563eb; }
+         .editor-layout { display: grid; grid-template-columns: 1fr 320px; gap: 30px; }
+         .main-editor { background-color: var(--cor-card); border-radius: 12px; padding: 30px; box-shadow: 0 4px 25px var(--cor-sombra); }
+         .title-input { font-family: 'Poppins', sans-serif; font-size: 2.5rem; font-weight: 700; width: 100%; border: none; outline: none; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--cor-borda); }
+         .settings-sidebar .settings-panel { background-color: var(--cor-card); border-radius: 12px; padding: 20px; box-shadow: 0 4px 25px var(--cor-sombra); margin-bottom: 20px; }
+         .settings-panel h3 { font-size: 1rem; font-weight: 600; border-bottom: 1px solid var(--cor-borda); padding-bottom: 10px; margin-bottom: 20px; }
+         .form-group { margin-bottom: 20px; }
+         .form-group:last-child { margin-bottom: 0; }
+         .form-group label { display: block; font-weight: 500; margin-bottom: 8px; font-size: 0.9rem; }
+         .form-group input[type="text"], .form-group select { width: 100%; padding: 10px; border: 1px solid var(--cor-borda); border-radius: 8px; }
+         .tox-tinymce { border: none !important; }
+         /* ===== Elementos para Mobile (Escondidos no Desktop) ===== */
+         .mobile-header, .overlay { display: none; }
+         /* ===== RESPONSIVIDADE ===== */
+         @media (max-width: 1200px) {
+         .editor-layout { grid-template-columns: 1fr; }
+         }
+         @media (max-width: 992px) {
+         /* Sistema de Menu Off-Canvas */
+         .sidebar {
+         position: fixed;
+         left: -260px;
+         top: 0;
+         height: 100%;
+         z-index: 1100;
+         transition: left 0.3s ease;
+         }
+         .sidebar.is-open { left: 0; }
+         .mobile-header {
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+         padding: 0 20px;
+         height: 60px;
+         background-color: var(--cor-card);
+         box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         z-index: 1000;
+         }
+         #menu-toggle { background: none; border: none; font-size: 1.5rem; color: var(--cor-texto-principal); cursor: pointer; }
+         .mobile-header-title { font-size: 1.2rem; font-weight: 600; }
+         .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1050; }
+         .overlay.is-open { display: block; }
+         /* Ajustes de Conteúdo Principal */
+         .main-content { padding: 20px; padding-top: 80px; }
+         .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+         .page-header h1 { font-size: 1.8rem; }
+         .page-actions { display: flex; width: 100%; gap: 10px; }
+         .page-actions button { flex-grow: 1; margin-left: 0; padding: 12px; }
+         .editor-layout { gap: 20px; }
+         .main-editor { padding: 20px; }
+         .title-input { font-size: 1.8rem; }
+         }
+      </style>
+   </head>
+   <body>
+      <div class="dashboard-container">
+         <header class="mobile-header">
+            <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+            <div class="mobile-header-title">Editor de Post</div>
+            <div class="header-user">
+               <i class="fas fa-user-circle fa-2x" style="opacity: 0;"></i> 
+            </div>
+         </header>
+         <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+               <h3>Seu Projeto</h3>
+            </div>
+            <nav class="sidebar-nav">
+               <ul>
+                  <li><a href="/dashboard"><i class="fas fa-home"></i> <span>Início</span></a></li>
+                  <li><a href="/posts"><i class="fas fa-file-alt"></i> <span>Todos os Posts</span></a></li>
+                  <li><a href="/posts/novo" class="active"><i class="fas fa-plus-circle"></i> <span>Criar Post</span></a></li>
+                  <li><a href="/analytics"><i class="fas fa-chart-bar"></i> <span>Análises</span></a></li>
+                  <li><a href="/config"><i class="fas fa-cog"></i> <span>Configurações</span></a></li>
+               </ul>
+            </nav>
+            <div class="sidebar-footer"><a href="/logout" class="logout-button"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></a></div>
+         </aside>
+         <div class="overlay" id="overlay"></div>
+         <main class="main-content">
+            <form action="/posts/novo" method="POST">
+               <div class="page-header">
+                  <h1>Criar Novo Post</h1>
+                  <div class="page-actions">
+                     <button type="submit" name="action" value="draft" class="save-draft-btn">Salvar Rascunho</button>
+                     <button type="submit" name="action" value="publish" class="publish-btn">Publicar</button>
+                  </div>
+               </div>
+               <div class="editor-layout">
+                  <div class="main-editor">
+                     <input type="text" name="titulo" class="title-input" placeholder="Título do Post" required autocomplete="off">
+                     <textarea id="post-editor" name="corpo"></textarea>
+                  </div>
+                  <aside class="settings-sidebar">
+                     <div class="settings-panel">
+                        <h3>Categoria</h3>
+                        <div class="form-group">
+                           <label for="category">Selecione a categoria</label>
+                           <select id="category" name="category">
+
+    <option value="Geral" <%= !post.category || post.category === 'Geral' ? 'selected' : '' %>>Geral</option>
+
+    <optgroup label="Gêneros Principais">
+        <option value="Ação" <%= post.category === 'Ação' ? 'selected' : '' %>>Ação</option>
+        <option value="Aventura" <%= post.category === 'Aventura' ? 'selected' : '' %>>Aventura</option>
+        <option value="Comédia" <%= post.category === 'Comédia' ? 'selected' : '' %>>Comédia</option>
+        <option value="Drama" <%= post.category === 'Drama' ? 'selected' : '' %>>Drama</option>
+        <option value="Fantasia" <%= post.category === 'Fantasia' ? 'selected' : '' %>>Fantasia</option>
+        <option value="Ficção Científica" <%= post.category === 'Ficção Científica' ? 'selected' : '' %>>Ficção Científica</option>
+        <option value="Mistério" <%= post.category === 'Mistério' ? 'selected' : '' %>>Mistério</option>
+        <option value="Romance" <%= post.category === 'Romance' ? 'selected' : '' %>>Romance</option>
+        <option value="Suspense" <%= post.category === 'Suspense' ? 'selected' : '' %>>Suspense</option>
+        <option value="Terror" <%= post.category === 'Terror' ? 'selected' : '' %>>Terror</option>
+    </optgroup>
+
+    <optgroup label="Subgêneros e Nichos">
+        <option value="Distopia" <%= post.category === 'Distopia' ? 'selected' : '' %>>Distopia</option>
+        <option value="Drama Histórico" <%= post.category === 'Drama Histórico' ? 'selected' : '' %>>Drama Histórico</option>
+        <option value="Espionagem" <%= post.category === 'Espionagem' ? 'selected' : '' %>>Espionagem</option>
+        <option value="Fantasia Sombria" <%= post.category === 'Fantasia Sombria' ? 'selected' : '' %>>Fantasia Sombria</option>
+        <option value="Faroeste" <%= post.category === 'Faroeste' ? 'selected' : '' %>>Faroeste (Western)</option>
+        <option value="Guerra" <%= post.category === 'Guerra' ? 'selected' : '' %>>Guerra</option>
+        <option value="Horror Psicológico" <%= post.category === 'Horror Psicológico' ? 'selected' : '' %>>Horror Psicológico</option>
+        <option value="Mitologia" <%= post.category === 'Mitologia' ? 'selected' : '' %>>Mitologia</option>
+        <option value="Ópera Espacial" <%= post.category === 'Ópera Espacial' ? 'selected' : '' %>>Ópera Espacial</option>
+        <option value="Sobrenatural" <%= post.category === 'Sobrenatural' ? 'selected' : '' %>>Sobrenatural</option>
+        <option value="Super-Herói" <%= post.category === 'Super-Herói' ? 'selected' : '' %>>Super-Herói</option>
+    </optgroup>
+    
+    <optgroup label="Formatos e Estilos">
+        <option value="Conto" <%= post.category === 'Conto' ? 'selected' : '' %>>Conto</option>
+        <option value="Crônica" <%= post.category === 'Crônica' ? 'selected' : '' %>>Crônica</option>
+        <option value="Fábula" <%= post.category === 'Fábula' ? 'selected' : '' %>>Fábula</option>
+        <option value="Poesia" <%= post.category === 'Poesia' ? 'selected' : '' %>>Poesia</option>
+    </optgroup>
+
+    <optgroup label="Público-Alvo">
+        <option value="Infantil" <%= post.category === 'Infantil' ? 'selected' : '' %>>Infantil</option>
+        <option value="Juvenil" <%= post.category === 'Juvenil' ? 'selected' : '' %>>Juvenil</option>
+    </optgroup>
+
+</select>
+                        </div>
+                     </div>
+                     <div class="settings-panel">
+                        <h3>Imagem de Destaque</h3>
+                        <div class="form-group">
+                           <label for="imageUrl">URL da Imagem</label>
+                           <input type="text" id="imageUrl" name="imageUrl" placeholder="https://exemplo.com/imagem.jpg">
+                        </div>
+                     </div>
+                  </aside>
+               </div>
+            </form>
+         </main>
+      </div>
+      <script>
+         // Script do Editor TinyMCE
+         document.addEventListener('DOMContentLoaded', function() {
+           tinymce.init({
+               selector: '#post-editor',
+               plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+               toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+               menubar: false,
+               branding: false,
+               promotion: false,
+               content_style: `
+                 body { 
+                     font-family: 'Poppins', sans-serif; 
+                     line-height: 1.7;
+                     font-size: 1rem;
+                     background-color: #ffffff;
+                 }
+               `,
+               setup: function(editor) {
+                   function setEditorHeight() {
+                       const editorContainer = editor.getContainer();
+                       if (!editorContainer) return;
+                       const editorTopPosition = editorContainer.getBoundingClientRect().top;
+                       const availableHeight = window.innerHeight - editorTopPosition - 150; // Aumentei o espaço inferior
+                       const minHeight = 350;
+                       editor.getContainer().style.height = `${Math.max(minHeight, availableHeight)}px`;
+                   }
+                   editor.on('init', function() {
+                       setTimeout(setEditorHeight, 100); // Pequeno delay para garantir que tudo carregou
+                       window.addEventListener('resize', setEditorHeight);
+                   });
+               }
+           });
+         });
+         
+         // Script do Menu Lateral Deslizante
+         const menuToggle = document.getElementById('menu-toggle');
+         const sidebar = document.getElementById('sidebar');
+         const overlay = document.getElementById('overlay');
+         
+         function closeMenu() {
+             sidebar.classList.remove('is-open');
+             overlay.classList.remove('is-open');
+         }
+         
+         if (menuToggle && sidebar && overlay) {
+             menuToggle.addEventListener('click', () => {
+                 sidebar.classList.add('is-open');
+                 overlay.classList.add('is-open');
+             });
+         
+             overlay.addEventListener('click', closeMenu);
+         }
+         
+         document.addEventListener('keydown', (event) => {
+             if (event.key === 'Escape') {
+                 closeMenu();
+             }
+         });
+      </script>
+   </body>
+</html>

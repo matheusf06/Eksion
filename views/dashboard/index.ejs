@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Profissional</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  
+  <style>
+    :root {
+      --cor-fundo: #f4f7fa; --cor-sidebar: #1e293b; --cor-sidebar-texto: #cbd5e1;
+      --cor-sidebar-texto-hover: #ffffff; --cor-card: #ffffff; --cor-texto-principal: #334155;
+      --cor-texto-secundario: #64748b; --cor-primaria: #3b82f6; --cor-sombra: rgba(0, 0, 0, 0.05);
+      --cor-borda: #e2e8f0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto-principal); position: relative; }
+    .dashboard-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background-color: var(--cor-sidebar); color: var(--cor-sidebar-texto); display: flex; flex-direction: column; padding: 20px; transition: margin-left 0.3s ease; flex-shrink: 0; }
+    .sidebar-header { text-align: center; margin-bottom: 40px; color: white; font-size: 1.2rem; }
+    .sidebar-nav ul { list-style-type: none; }
+    .sidebar-nav li { margin-bottom: 8px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: var(--cor-sidebar-texto); text-decoration: none; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; }
+    .sidebar-nav a:hover, .sidebar-nav a.active { background-color: rgba(255, 255, 255, 0.1); color: var(--cor-sidebar-texto-hover); }
+    .sidebar-nav a i { font-size: 1.2rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout-button { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: white; text-decoration: none; font-weight: 500; background-color: #ef4444; justify-content: center; transition: background-color 0.2s ease; }
+    .logout-button:hover { background-color: #dc2626; }
+    .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
+    .main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+    .main-header h1 { font-size: 2rem; font-weight: 600; }
+    .main-header p { color: var(--cor-texto-secundario); }
+    .header-actions { display: flex; align-items: center; gap: 25px; }
+    .visit-site-btn { display: inline-flex; align-items: center; gap: 8px; background-color: transparent; border: 2px solid var(--cor-borda); color: var(--cor-texto-secundario); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.2s ease; }
+    .visit-site-btn:hover { background-color: var(--cor-primaria); border-color: var(--cor-primaria); color: white; }
+    .header-user i { color: var(--cor-texto-secundario); }
+    
+    /* ===== NOVO: Estilos para os Cards de Estatísticas ===== */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px; /* Espaço entre as estatísticas e os cards de ação */
+    }
+    .stat-card {
+      background-color: var(--cor-card);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 25px var(--cor-sombra);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .stat-icon {
+      font-size: 1.8rem;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+    }
+    .stat-icon.blue { background-color: #3b82f6; }
+    .stat-icon.green { background-color: #22c55e; }
+    .stat-icon.orange { background-color: #f97316; }
+
+    .stat-info .value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    /* Linhas de truncamento removidas daqui. */
+}
+
+/* A nova classe continua igual, com as propriedades de truncamento. */
+.stat-info .truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+    .stat-info .label {
+      color: var(--cor-texto-secundario);
+      font-size: 0.9rem;
+    }
+
+    .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+    .card { background-color: var(--cor-card); border-radius: 12px; padding: 25px; box-shadow: 0 4px 25px var(--cor-sombra); display: flex; gap: 20px; align-items: center; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); }
+    .card-icon { min-width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; }
+    .card-icon.blue { background-color: #3b82f6; }
+    .card-icon.green { background-color: #22c55e; }
+    .card-icon.orange { background-color: #f97316; }
+    .card-content h3 { margin-bottom: 5px; font-size: 1.1rem; font-weight: 600; }
+    .card-content p { color: var(--cor-texto-secundario); font-size: 0.9rem; margin-bottom: 15px; }
+    .card-content a { color: var(--cor-primaria); text-decoration: none; font-weight: 600; }
+    .card-content a:hover { text-decoration: underline; }
+    .mobile-header, .overlay { display: none; }
+
+    @media (max-width: 992px) {
+        .sidebar { position: fixed; left: -260px; top: 0; height: 100%; z-index: 1100; transition: left 0.3s ease; }
+        .sidebar.is-open { left: 0; }
+        .main-content { padding: 20px; padding-top: 80px; }
+        .mobile-header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background-color: var(--cor-card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        #menu-toggle { background: none; border: none; font-size: 1.5rem; color: var(--cor-texto-principal); cursor: pointer; }
+        .mobile-header-title { font-size: 1.2rem; font-weight: 600; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1050; }
+        .overlay.is-open { display: block; }
+        .main-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+        .main-header h1 { font-size: 1.8rem; }
+        .header-actions { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="mobile-header">
+      <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+      <div class="mobile-header-title">Seu Projeto</div>
+      <div class="header-user">
+        <i class="fas fa-user-circle fa-2x"></i>
+      </div>
+    </header>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3>Seu Projeto</h3>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="/dashboard" class="active"><i class="fas fa-home"></i> <span>Início</span></a></li>
+          <li><a href="/posts"><i class="fas fa-file-alt"></i> <span>Todos os Posts</span></a></li>
+          <li><a href="/posts/novo"><i class="fas fa-plus-circle"></i> <span>Criar Post</span></a></li>
+          <li><a href="/analytics"><i class="fas fa-chart-bar"></i> <span>Análises</span></a></li>
+          <li><a href="/config"><i class="fas fa-cog"></i> <span>Configurações</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/logout" class="logout-button"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></a>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-greeting">
+          <h1>Olá, <%= usuario %>!</h1>
+          <p>Bem-vindo(a) de volta ao seu painel.</p>
+        </div>
+        <div class="header-actions">
+          <a href="/" target="_blank" class="visit-site-btn">
+            Visitar o Site
+            <i class="fas fa-external-link-alt"></i>
+          </a>
+          <div class="header-user" style="display: none;" id="desktop-user-icon">
+            <i class="fas fa-user-circle fa-2x"></i>
+          </div>
+        </div>
+      </header>
+      
+      <% if (stats) { %>
+      <section class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-file-alt"></i></div>
+            <div class="stat-info">
+                <div class="value"><%= stats.totalPosts %></div>
+                <div class="label">Posts Publicados</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-eye"></i></div>
+            <div class="stat-info">
+                <div class="value"><%= stats.totalViews %></div>
+                <div class="label">Visualizações Totais</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-fire"></i></div>
+            <div class="stat-info">
+                <div class="value truncate-text" title="<%= stats.mostViewed.titulo %>"><%= stats.mostViewed.titulo %></div>
+        <div class="label">Post Mais Popular</div>
+            </div>
+        </div>
+      </section>
+      <% } %>
+
+      <section class="dashboard-cards">
+        <div class="card">
+          <div class="card-icon blue">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <div class="card-content">
+            <h3>Ver Todos os Posts</h3>
+            <p>Visualize e gerencie todos os seus posts publicados e rascunhos.</p>
+            <a href="/posts">Acessar</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon green">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <div class="card-content">
+            <h3>Criar Novo Post</h3>
+            <p>Comece a escrever um novo artigo para o seu público.</p>
+            <a href="/posts/novo">Criar Agora</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon orange">
+            <i class="fas fa-cog"></i>
+          </div>
+          <div class="card-content">
+            <h3>Configurações</h3>
+            <p>Ajuste as configurações do seu perfil e da sua conta.</p>
+            <a href="/config">Ajustar</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    function closeMenu() { sidebar.classList.remove('is-open'); overlay.classList.remove('is-open'); }
+    menuToggle.addEventListener('click', () => { sidebar.classList.add('is-open'); overlay.classList.add('is-open'); });
+    overlay.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeMenu(); } });
+  </script>
+</body>
+</html>

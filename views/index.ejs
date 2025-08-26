@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog - Últimas Publicações</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* ===== Definições Globais e Variáveis de Cor ===== */
+    :root {
+      --cor-fundo: #f4f7fa;
+      --cor-navbar: #ffffff;
+      --cor-card: #ffffff;
+      --cor-texto-principal: #1e293b;
+      --cor-texto-secundario: #64748b;
+      --cor-primaria: #3b82f6;
+      --cor-sombra: rgba(0, 0, 0, 0.07);
+      --cor-borda: #e2e8f0;
+    }
+
+    /* ===== Reset Básico ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto-principal);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== Barra de Navegação (Navbar) ===== */
+    .navbar {
+      background-color: var(--cor-navbar);
+      padding: 15px 0;
+      border-bottom: 1px solid var(--cor-borda);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .navbar-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cor-texto-principal);
+      text-decoration: none;
+    }
+    
+    .nav-links {
+      display: flex; /* Mantém flex em desktop */
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--cor-texto-principal);
+      background-color: transparent;
+      padding: 10px 20px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      margin-left: 10px;
+    }
+
+    .nav-links a.primary-action {
+      background-color: var(--cor-primaria);
+      color: white;
+    }
+    
+    .nav-links a:hover:not(.primary-action) {
+      background-color: #f1f5f9; /* Um cinza bem claro */
+    }
+
+    .nav-links a.primary-action:hover {
+      background-color: #2563eb;
+    }
+
+    .mobile-menu-toggle {
+        display: none; /* Escondido por padrão */
+        font-size: 1.5rem;
+        color: var(--cor-texto-principal);
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+
+    /* ===== Conteúdo Principal e Grid de Posts ===== */
+    .main-content {
+      padding: 50px 0;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .page-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .page-header p {
+      font-size: 1.1rem;
+      color: var(--cor-texto-secundario);
+      margin-top: 5px;
+    }
+
+    .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* <--- ESTA LINHA */
+    gap: 30px;
+}
+    
+    .no-posts {
+      text-align: center;
+      padding: 50px;
+      background-color: var(--cor-card);
+      border-radius: 12px;
+      grid-column: 1 / -1; /* Ocupa a largura total do grid */
+      color: var(--cor-texto-secundario);
+    }
+
+    /* ===== Estilo do Card de Post ===== */
+    .post-card {
+      background-color: var(--cor-card);
+      border-radius: 12px;
+      box-shadow: 0 4px 25px var(--cor-sombra);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .post-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-image img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    
+    .card-body {
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1; /* Faz o corpo do card crescer para preencher o espaço */
+    }
+    
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap; /* Permite que os itens quebrem linha se necessário */
+      gap: 15px;
+      font-size: 0.85rem;
+      color: var(--cor-texto-secundario);
+      margin-bottom: 15px;
+    }
+
+    .post-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .post-card h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--cor-texto-principal);
+    }
+
+    .post-card p {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--cor-texto-secundario);
+      flex-grow: 1; /* Empurra o botão 'Ler mais' para o final */
+      margin-bottom: 20px;
+    }
+
+    .read-more-btn {
+      display: inline-block;
+      align-self: flex-start; /* Alinha o botão à esquerda */
+      color: var(--cor-primaria);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .read-more-btn:hover {
+      color: #1d4ed8;
+    }
+    
+    /* ===== Paginação ===== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap; /* Permite quebrar linha em telas pequenas */
+      gap: 8px;
+      margin-top: 30px;
+    }
+
+    .pagination a {
+      padding: 8px 14px;
+      border-radius: 6px;
+      background-color: #fff;
+      color: var(--cor-texto-principal);
+      border: 1px solid var(--cor-borda);
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .pagination a:hover {
+      background-color: var(--cor-primaria);
+      color: #fff;
+    }
+
+    .pagination a.active {
+      background-color: var(--cor-primaria);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* ===== Rodapé ===== */
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      font-size: 0.9rem;
+      color: var(--cor-texto-secundario);
+      border-top: 1px solid var(--cor-borda);
+      margin-top: 50px;
+    }
+    
+    /* ===== PONTO DE QUEBRA PRINCIPAL PARA RESPONSIVIDADE (Tablets e Celulares) ===== */
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 15px; /* Menor padding lateral */
+        }
+        
+        /* --- Ajustes da Navbar para Mobile --- */
+        .mobile-menu-toggle {
+            display: block; /* Mostra o botão hambúrguer */
+        }
+
+        .nav-links {
+            display: none; /* Esconde os links por padrão */
+            position: absolute;
+            top: 68px; /* Altura da navbar */
+            left: 0;
+            right: 0;
+            width: 100%;
+            background-color: var(--cor-navbar);
+            flex-direction: column;
+            align-items: stretch;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--cor-borda);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-links.active {
+            display: flex; /* Mostra os links quando o menu está ativo */
+        }
+        
+        .nav-links a {
+            margin: 5px 0;
+            text-align: center;
+            padding: 12px;
+        }
+
+        /* --- Ajustes de Conteúdo e Tipografia --- */
+        .main-content {
+            padding: 30px 0;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            font-size: 1rem;
+        }
+        
+        .posts-grid {
+            gap: 20px;
+        }
+        
+        .post-card h2 {
+            font-size: 1.25rem;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding: 30px 0;
+        }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="logo">Meu Blog</a>
+      
+      <nav class="nav-links" id="nav-links">
+        <% if (user) { %>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/logout" class="primary-action">Logout</a>
+        <% } else { %>
+          <a href="/login" class="primary-action">Login</a>
+        <% } %>
+      </nav>
+
+      <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content container">
+    <div class="page-header">
+      <h1>Últimas Publicações</h1>
+      <p>Explore os artigos e novidades mais recentes.</p>
+    </div>
+
+    <div class="posts-grid">
+      <% if (posts.length === 0) { %>
+        <p class="no-posts">Nenhum post publicado ainda. Volte em breve!</p>
+      <% } else { %>
+        <% posts.forEach(post => { %>
+          <article class="post-card">
+            <% if (post.imageUrl) { %>
+              <div class="card-image">
+                <img src="<%= post.imageUrl %>" alt="Imagem de destaque do post">
+              </div>
+              <% } %>
+            <div class="card-body">
+              <div class="post-meta">
+                <span><i class="fas fa-user"></i> <%= post.autor || 'Admin' %></span>
+                <span><i class="fas fa-calendar-alt"></i> <%= new Date(post.criado_em).toLocaleDateString('pt-BR') %></span>
+              </div>
+              <h2><%= post.titulo %></h2>
+              <p>
+                <%= post.corpo.length > 120 ? post.corpo.substring(0, 120) + '...' : post.corpo %>
+              </p>
+              <a href="/posts/<%= post.id %>" class="read-more-btn">Ler mais &rarr;</a>
+            </div>
+          </article>
+        <% }) %>
+      <% } %>
+    </div>
+    
+    <% if (totalPages > 1) { %>
+    <div class="pagination">
+      <% if (page > 1) { %>
+        <a href="/?page=<%= page - 1 %>" class="prev">Anterior</a>
+      <% } %>
+
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <a href="/?page=<%= i %>" class="<%= i === page ? 'active' : '' %>"><%= i %></a>
+      <% } %>
+
+      <% if (page < totalPages) { %>
+        <a href="/?page=<%= page + 1 %>" class="next">Próxima</a>
+      <% } %>
+    </div>
+  <% } %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 Meu Blog. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+  
+  <script>
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    menuToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+    });
+  </script>
+
+</body>
+</html>

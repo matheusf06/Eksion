@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurações - Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+    /* ===== Estilos Gerais (Consistente com outras páginas) ===== */
+    :root {
+      --cor-fundo: #f4f7fa;
+      --cor-sidebar: #1e293b;
+      --cor-sidebar-texto: #cbd5e1;
+      --cor-sidebar-texto-hover: #ffffff;
+      --cor-card: #ffffff;
+      --cor-texto-principal: #334155;
+      --cor-texto-secundario: #64748b;
+      --cor-primaria: #3b82f6;
+      --cor-primaria-hover: #2563eb;
+      --cor-perigo: #ef4444;
+      --cor-perigo-hover: #dc2626;
+      --cor-borda: #e2e8f0;
+      --cor-sombra: rgba(0, 0, 0, 0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--cor-fundo); color: var(--cor-texto-principal); }
+
+    /* ===== Layout do Dashboard e Sidebar (Consistente) ===== */
+    .dashboard-container { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background-color: var(--cor-sidebar); color: var(--cor-sidebar-texto); display: flex; flex-direction: column; padding: 20px; flex-shrink: 0; }
+    .sidebar-header { text-align: center; margin-bottom: 40px; color: white; font-size: 1.2rem; }
+    .sidebar-nav ul { list-style-type: none; }
+    .sidebar-nav li { margin-bottom: 8px; }
+    .sidebar-nav a { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; color: var(--cor-sidebar-texto); text-decoration: none; font-weight: 500; transition: background-color 0.2s ease, color 0.2s ease; }
+    .sidebar-nav a.active, .sidebar-nav a:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--cor-sidebar-texto-hover); }
+    .sidebar-nav a i { font-size: 1.2rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout-button { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-radius: 8px; background-color: var(--cor-perigo); color: white; text-decoration: none; font-weight: 500; justify-content: center; transition: background-color 0.2s ease; }
+    .logout-button:hover { background-color: var(--cor-perigo-hover); }
+
+    /* ===== Conteúdo Principal e Formulário de Configurações ===== */
+    .main-content { flex-grow: 1; padding: 40px; }
+    .page-header { margin-bottom: 30px; }
+    .page-header h1 { font-size: 2rem; font-weight: 600; }
+    
+    .settings-card {
+        background-color: var(--cor-card);
+        border-radius: 12px;
+        box-shadow: 0 4px 25px var(--cor-sombra);
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+
+    .settings-card-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--cor-borda);
+    }
+    .settings-card-header h2 { font-size: 1.25rem; font-weight: 600; }
+    .settings-card-header p { font-size: 0.9rem; color: var(--cor-texto-secundario); margin-top: 5px; }
+
+    .settings-card-body {
+        padding: 25px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+    }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label { font-weight: 500; margin-bottom: 8px; font-size: 0.9rem; }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--cor-borda);
+        border-radius: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1rem;
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-group input[readonly] { background-color: #f8fafc; cursor: not-allowed; }
+
+    .settings-card-footer {
+        padding: 20px 25px;
+        background-color: #f8fafc;
+        border-top: 1px solid var(--cor-borda);
+        text-align: right;
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary { background-color: var(--cor-primaria); color: white; }
+    .btn-primary:hover { background-color: var(--cor-primaria-hover); }
+    .btn-danger { background-color: var(--cor-perigo); color: white; }
+    .btn-danger:hover { background-color: var(--cor-perigo-hover); }
+
+    /* Zona de Perigo */
+    .danger-zone { border-left: 4px solid var(--cor-perigo); }
+    .danger-zone .settings-card-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .danger-zone-info h3 { font-weight: 600; }
+    .danger-zone-info p { color: var(--cor-texto-secundario); font-size: 0.9rem; }
+
+    /* Elementos para Mobile (Escondidos no Desktop) */
+    .mobile-header, .overlay { display: none; }
+
+    /* ===== RESPONSIVIDADE ===== */
+    @media (max-width: 992px) {
+        /* Sistema de Menu Off-Canvas */
+        .sidebar { position: fixed; left: -260px; top: 0; height: 100%; z-index: 1100; transition: left 0.3s ease; }
+        .sidebar.is-open { left: 0; }
+        .mobile-header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 60px; background-color: var(--cor-card); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        #menu-toggle { background: none; border: none; font-size: 1.5rem; color: var(--cor-texto-principal); cursor: pointer; }
+        .mobile-header-title { font-size: 1.2rem; font-weight: 600; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1050; }
+        .overlay.is-open { display: block; }
+
+        /* Ajustes de Conteúdo Principal */
+        .main-content { padding: 20px; padding-top: 80px; }
+        .page-header h1 { font-size: 1.8rem; }
+        
+        .danger-zone .settings-card-body {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    
+    <header class="mobile-header">
+        <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+        <div class="mobile-header-title">Configurações</div>
+        <div class="header-user">
+            <i class="fas fa-user-circle fa-2x" style="opacity: 0;"></i> </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header"><h3>Seu Projeto</h3></div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="/dashboard"><i class="fas fa-home"></i> <span>Início</span></a></li>
+            <li><a href="/posts"><i class="fas fa-file-alt"></i> <span>Todos os Posts</span></a></li>
+            <li><a href="/posts/novo"><i class="fas fa-plus-circle"></i> <span>Criar Post</span></a></li>
+            <li><a href="/analytics"><i class="fas fa-chart-bar"></i> <span>Análises</span></a></li>
+            <li><a href="/settings" class="active"><i class="fas fa-cog"></i> <span>Configurações</span></a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer"><a href="/logout" class="logout-button"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></a></div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Configurações</h1>
+        </div>
+
+        <form action="/settings" method="POST">
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h2>Perfil do Usuário</h2>
+                    <p>Estas informações podem ser exibidas publicamente no seu site.</p>
+                </div>
+                <div class="settings-card-body">
+                    <div class="form-group">
+                        <label for="displayName">Nome de Exibição</label>
+                        <input type="text" id="displayName" name="displayName" value="Seu Nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Endereço de E-mail</label>
+                        <input type="email" id="email" name="email" value="seu-email@exemplo.com" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="bio">Mini Biografia</label>
+                        <textarea id="bio" name="bio" placeholder="Fale um pouco sobre você..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="profilePicture">URL da Foto de Perfil</label>
+                        <input type="text" id="profilePicture" name="profilePicture" placeholder="https://...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h2>Configurações Gerais do Site</h2>
+                    <p>Ajuste as configurações globais do seu blog.</p>
+                </div>
+                <div class="settings-card-body">
+                    <div class="form-group">
+                        <label for="siteTitle">Título do Site</label>
+                        <input type="text" id="siteTitle" name="siteTitle" value="Meu Blog Incrível">
+                    </div>
+                    <div class="form-group">
+                        <label for="siteTagline">Slogan do Site</label>
+                        <input type="text" id="siteTagline" name="siteTagline" value="Um blog sobre tecnologia e inovação">
+                    </div>
+                     <div class="form-group">
+                        <label for="postsPerPage">Posts por Página</label>
+                        <input type="number" id="postsPerPage" name="postsPerPage" value="10" min="1" max="50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-card-header">
+                    <h2>Segurança</h2>
+                    <p>Altere sua senha de acesso.</p>
+                </div>
+                <div class="settings-card-body">
+                    <div class="form-group">
+                        <label for="currentPassword">Senha Atual</label>
+                        <input type="password" id="currentPassword" name="currentPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Nova Senha</label>
+                        <input type="password" id="newPassword" name="newPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmar Nova Senha</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword">
+                    </div>
+                </div>
+                <div class="settings-card-footer">
+                    <button type="submit" name="action" value="save_all" class="btn btn-primary">Salvar Alterações</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="settings-card danger-zone">
+            <div class="settings-card-header">
+                <h2>Zona de Perigo</h2>
+            </div>
+            <div class="settings-card-body">
+                <div class="danger-zone-info">
+                    <h3>Excluir esta conta</h3>
+                    <p>Uma vez que você exclui sua conta, não há como voltar atrás. Tenha certeza.</p>
+                </div>
+                <a href="/account/delete" class="btn btn-danger">Excluir Minha Conta</a>
+            </div>
+        </div>
+    </main>
+  </div>
+
+  <script>
+    // Script do Menu Lateral Deslizante
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function closeMenu() {
+        if (sidebar.classList.contains('is-open')) {
+            sidebar.classList.remove('is-open');
+            overlay.classList.remove('is-open');
+        }
+    }
+
+    if (menuToggle && sidebar && overlay) {
+        menuToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            sidebar.classList.add('is-open');
+            overlay.classList.add('is-open');
+        });
+        overlay.addEventListener('click', closeMenu);
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenu();
+    });
+  </script>
+
+</body>
+</html>
